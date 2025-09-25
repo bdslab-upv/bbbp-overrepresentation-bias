@@ -43,7 +43,7 @@ Our approach is divided into two main parts: first, a data-driven method to defi
 
 ### 1. Automatic Threshold Calculation for Approximate Collisions
 
-We developed an automated procedure to define a Jaccard distance threshold, `$\tau$`, below which two compounds are considered near-duplicates (approximate collisions).
+We developed an automated procedure to define a Jaccard distance threshold, below which two compounds are considered near-duplicates (approximate collisions).
 
 1.  **Nearest-Neighbor Distances**: For each compound in the training set (after removing exact ECFP collisions), we calculate the Jaccard distance to its closest neighbor.
 
@@ -53,19 +53,11 @@ We developed an automated procedure to define a Jaccard distance threshold, `$\t
     * A two-component Beta mixture (right-heavy), which explicitly models a cluster of near-duplicates.
     * A three-component Beta mixture, which models near-duplicates, standard compounds, and outliers.
 
-3.  **Penalized Expectation-Maximization (EM)**: The model parameters are estimated using a penalized EM algorithm. The objective function `$\mathcal{L}_{\rm pen}$` includes two soft constraints to ensure the components are well-separated and interpretable:
-    ```math
-    \mathcal{L}_{\rm pen} = -\sum_{i=1}^n \sum_{j=1}^K r_{ij}\,\ln f_j(d_i) + \lambda_{\rm ov}\sum_{1\le j<k\le K} \mathcal{O}_{jk} + \lambda_{\rm pl}\sum_{1\le j<k\le K} \max\bigl(0,\mu_j-\mu_k\bigr)
-    ```
-    * The first penalty term, weighted by `$\lambda_{\rm ov}$`, minimizes the **overlap** (`$\mathcal{O}_{jk}$`) between component densities.
-    * The second penalty term, weighted by `$\lambda_{\rm pl}$`, enforces a monotonically increasing order on the component **means** (`$\mu_j < \mu_k$`).
+3.  **Penalized Expectation-Maximization (EM)**: The model parameters are estimated using a penalized EM algorithm. The objective function includes two soft constraints to ensure the components are well-separated and interpretable.
 
 4.  **Model Selection**: The best-fitting model is selected based on the **Bayesian Information Criterion (BIC)**.
 
-5.  **Threshold Determination**: If the selected model identifies a distinct cluster of near-duplicates (i.e., the right-heavy two-component or the three-component model), the threshold `$\tau$` is set as the Jaccard distance `$d^*$` where the densities of the near-duplicate component (`$f_1$`) and the standard component (`$f_2$`) intersect:
-    ```math
-    \omega_{1}\,f_{1}(d^*) = \omega_{2}\,f_{2}(d^*)
-    ```
+5.  **Threshold Determination**: If the selected model identifies a distinct cluster of near-duplicates (i.e., the right-heavy two-component or the three-component model), the threshold is set as the Jaccard distance where the densities of the near-duplicate component and the standard component intersect.
 
 ### 2. Overrepresentation-Aware Data Splitting
 
