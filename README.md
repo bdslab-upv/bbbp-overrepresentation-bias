@@ -37,14 +37,13 @@ bbbp-overrepresentation-bias/
 
 ---
 
-
 ## Methodology Overview
 
 Our approach is divided into two main parts: first, a data-driven method to define a similarity threshold for "approximate collisions," and second, a rigorous data splitting procedure that uses this threshold to create bias-aware evaluation sets.
 
 ### 1. Automatic Threshold Calculation for Approximate Collisions
 
-We developed an automated procedure to define a Jaccard distance threshold, $\tau$, below which two compounds are considered near-duplicates (approximate collisions).
+We developed an automated procedure to define a Jaccard distance threshold, `$\tau$`, below which two compounds are considered near-duplicates (approximate collisions).
 
 1.  **Nearest-Neighbor Distances**: For each compound in the training set (after removing exact ECFP collisions), we calculate the Jaccard distance to its closest neighbor.
 
@@ -54,19 +53,19 @@ We developed an automated procedure to define a Jaccard distance threshold, $\ta
     * A two-component Beta mixture (right-heavy), which explicitly models a cluster of near-duplicates.
     * A three-component Beta mixture, which models near-duplicates, standard compounds, and outliers.
 
-3.  **Penalized Expectation-Maximization (EM)**: The model parameters are estimated using a penalized EM algorithm. The objective function $\mathcal{L}_{\rm pen}$ includes two soft constraints to ensure the components are well-separated and interpretable:
-    $$
+3.  **Penalized Expectation-Maximization (EM)**: The model parameters are estimated using a penalized EM algorithm. The objective function `$\mathcal{L}_{\rm pen}$` includes two soft constraints to ensure the components are well-separated and interpretable:
+    ```math
     \mathcal{L}_{\rm pen} = -\sum_{i=1}^n \sum_{j=1}^K r_{ij}\,\ln f_j(d_i) + \lambda_{\rm ov}\sum_{1\le j<k\le K} \mathcal{O}_{jk} + \lambda_{\rm pl}\sum_{1\le j<k\le K} \max\bigl(0,\mu_j-\mu_k\bigr)
-    $$
-    * The first penalty term, weighted by $\lambda_{\rm ov}$, minimizes the **overlap** ($\mathcal{O}_{jk}$) between component densities.
-    * The second penalty term, weighted by $\lambda_{\rm pl}$, enforces a monotonically increasing order on the component **means** ($\mu_j < \mu_k$).
+    ```
+    * The first penalty term, weighted by `$\lambda_{\rm ov}$`, minimizes the **overlap** (`$\mathcal{O}_{jk}$`) between component densities.
+    * The second penalty term, weighted by `$\lambda_{\rm pl}$`, enforces a monotonically increasing order on the component **means** (`$\mu_j < \mu_k$`).
 
 4.  **Model Selection**: The best-fitting model is selected based on the **Bayesian Information Criterion (BIC)**.
 
-5.  **Threshold Determination**: If the selected model identifies a distinct cluster of near-duplicates (i.e., the right-heavy two-component or the three-component model), the threshold $\tau$ is set as the Jaccard distance $d^*$ where the densities of the near-duplicate component ($f_1$) and the standard component ($f_2$) intersect:
-    $$
+5.  **Threshold Determination**: If the selected model identifies a distinct cluster of near-duplicates (i.e., the right-heavy two-component or the three-component model), the threshold `$\tau$` is set as the Jaccard distance `$d^*$` where the densities of the near-duplicate component (`$f_1$`) and the standard component (`$f_2$`) intersect:
+    ```math
     \omega_{1}\,f_{1}(d^*) = \omega_{2}\,f_{2}(d^*)
-    $$
+    ```
 
 ### 2. Overrepresentation-Aware Data Splitting
 
@@ -81,7 +80,7 @@ To quantify the impact of overrepresentation bias, we designed a multi-stage spl
     * Any compound in the test set that is an exact collision of a compound in the training set is removed.
 
 * **Stage 3: Filtering Approximate Collisions (`exact_approximate` sets)**
-    * Using the automatically calculated threshold $\tau$, we remove approximate collisions.
+    * Using the automatically calculated threshold `$\tau$`, we remove approximate collisions.
     * Internal near-duplicates are removed from the train and test sets.
     * Any compound in the test set that is an approximate collision of a compound in the training set is removed.
 
@@ -92,21 +91,27 @@ This process results in three sets of data—**InChI**, **exact**, and **exact\_
 
 ---
 
+## Data
+
+As stated in the paper, "The source data, along with the processed data presented in later sections of this study, can be found at our GitHub repository."
+
+The `Data/` folder contains two key files:
+* `original_data.csv`: The raw, source data used for the study.
+* `prepared_data.csv`: The data after initial cleaning, feature extraction, and preparation, which serves as the input for the methods described here.
+
+The scripts in this repository may require further processing of these files (e.g., generating distance matrices and saving them as pickled objects) before execution.
+
+---
+
 ## Getting Started
 
 ### Prerequisites
 
-You will need Python 3.8+ and the following libraries. You can install them using `pip`:
+You will need Python 3.8+. You can install all required libraries from the `requirements.txt` file:
 
 ```bash
-pip install numpy pandas scikit-learn scipy matplotlib seaborn tqdm
+pip install -r requirements.txt
 ```
-
-### Data
-
-Place your input data files inside the `Data/` directory. The scripts expect pickled pandas DataFrame/Series objects. Specifically:
-* The `main_thrcal.py` script requires a file containing a dictionary of nearest-neighbor Jaccard distances.
-* The `main_ovrsplit.py` script requires two files: one with the prepared dataset (features and labels) and another with the pre-computed pairwise distance matrix.
 
 ---
 
@@ -114,13 +119,13 @@ Place your input data files inside the `Data/` directory. The scripts expect pic
 
 ### 1. Calculate the Similarity Threshold
 
-This step fits the Beta mixture models to the nearest-neighbor distance distribution to find the optimal threshold $\tau$.
+This step fits the Beta mixture models to the nearest-neighbor distance distribution to find the optimal threshold `$\tau$`.
 
-1.  **Configure the script**: Open `Code/ThresholdCalculation/main_thrcal.py` and update the `CONFIG` dictionary to point to your data files:
+1.  **Configure the script**: Open `Code/ThresholdCalculation/main_thrcal.py` and update the `CONFIG` dictionary to point to your specific input file (which you may need to generate from the `prepared_data.csv`).
     ```python
     CONFIG = {
         # ...
-        'data_directory': 'Data/',
+        'data_directory': 'path/to/your/processed_data/',
         'filename': 'your_nearest_neighbor_distances.pkl', # <-- UPDATE THIS
         # ...
     }
@@ -129,8 +134,7 @@ This step fits the Beta mixture models to the nearest-neighbor distance distribu
     ```bash
     python Code/ThresholdCalculation/main_thrcal.py
     ```
-
-The script will print the BIC scores for all candidate models, identify the best model, calculate the threshold, and display plots of the fitted densities. The calculated threshold (e.g., `0.062`) should then be used in the data splitting script.
+The script will print the BIC scores for all candidate models, identify the best model, calculate the threshold, and display plots of the fitted densities.
 
 ### 2. Perform Overrepresentation-Aware Data Splitting
 
@@ -143,14 +147,14 @@ This step uses the threshold from the previous part to execute the multi-stage d
     THRESHOLD_APPROXIMATE_COLLISIONS: Final[float] = 0.062 # <-- VERIFY OR UPDATE THIS
     ```
 
-2.  **Run the script from the command line**: This script takes the paths to your main dataset and the distance matrix as arguments.
+2.  **Run the script from the command line**: This script takes the paths to your prepared dataset and the corresponding distance matrix as arguments.
     ```bash
     python Code/OverrepresentationAwareDataSplitting/main_ovrsplit.py \
-      --data_path Data/your_prepared_dataset.pkl \
-      --distances_path Data/your_distances_matrix.pkl
+      --data_path path/to/your/prepared_dataset.pkl \
+      --distances_path path/to/your/distances_matrix.pkl
     ```
 
-The script will execute the entire splitting and filtering pipeline and print a confirmation upon completion. The final output, `data_split_results`, is a nested dictionary containing all the generated data splits.
+The script will execute the entire splitting and filtering pipeline and print a confirmation upon completion. The final output is a nested dictionary containing all the generated data splits.
 
 ---
 
@@ -161,7 +165,7 @@ If you use the code or methods from this repository in your research, please cit
 ```bibtex
 @article{FerriBorreda2025,
   title   = {Overrepresentation bias leads to performance overestimation in blood-brain barrier permeability prediction models: characterization and mitigation},
-  author  = {Pablo Ferri-Borredà and Juan M García-Gómez},
+  author  = {Pablo Ferri and Juan M. Garc{\'\i}a-G{\'o}mez},
   journal = {Nature Machine Intelligence},
   year    = {2025},
   note    = {Details to be updated upon publication}
@@ -172,10 +176,14 @@ If you use the code or methods from this repository in your research, please cit
 
 This project is licensed under the **Apache 2.0 License**. See the `LICENSE` file for details.
 
-## Main developer
-* **Pablo Ferri-Borredà**
+## Authors and Contact
 
-## Authors
+This work was conducted at the Biomedical Data Science Lab (BDSLab) at the ITACA Institute, Universitat Politècnica de València (UPV), Spain.
 
-* **Pablo Ferri-Borredà**
-* **Juan M García-Gómez**
+* **Pablo Ferri** (Main Developer)
+    * Email: `pabferb2@upv.es`
+
+* **Juan M. García-Gómez**
+    * Email: `juanmig@ibime.upv.es`
+
+For any questions regarding the code or the paper, please feel free to contact Pablo Ferri.
