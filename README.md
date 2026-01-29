@@ -150,21 +150,6 @@ The script will execute the entire splitting and filtering pipeline and print a 
 
 ---
 
-[comment]: <> (## Citation
-
-If you use the code or methods from this repository in your research, please cite our paper:
-
-```bibtex
-@article{FerriBorreda2025,
-  title   = {Overrepresentation bias leads to performance overestimation in blood-brain barrier permeability prediction models: characterization and mitigation},
-  author  = {Pablo Ferri and Juan M. Garc{\'\i}a-G{\'o}mez},
-  journal = {Journal of Chemical Information and Modeling},
-  year    = {2026},
-  note    = {Details to be updated upon publication}
-}
-```
-)
-
 ## License
 
 This project is licensed under the **Apache 2.0 License**. See the `LICENSE` file for details.
