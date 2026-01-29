@@ -150,7 +150,7 @@ The script will execute the entire splitting and filtering pipeline and print a 
 
 ---
 
-## Citation
+[comment]: <> (## Citation
 
 If you use the code or methods from this repository in your research, please cite our paper:
 
@@ -163,6 +163,7 @@ If you use the code or methods from this repository in your research, please cit
   note    = {Details to be updated upon publication}
 }
 ```
+)
 
 ## License
 
