@@ -158,8 +158,8 @@ If you use the code or methods from this repository in your research, please cit
 @article{FerriBorreda2025,
   title   = {Overrepresentation bias leads to performance overestimation in blood-brain barrier permeability prediction models: characterization and mitigation},
   author  = {Pablo Ferri and Juan M. Garc{\'\i}a-G{\'o}mez},
-  journal = {Nature Machine Intelligence},
-  year    = {2025},
+  journal = {Journal of Chemical Information and Modeling},
+  year    = {2026},
   note    = {Details to be updated upon publication}
 }
 ```
