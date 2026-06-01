@@ -136,7 +136,7 @@ This step uses the threshold from the previous part to execute the multi-stage d
     ```python
     # ...
     INCHI_COLUMN: Final[str] = 'ICI'
-    THRESHOLD_APPROXIMATE_COLLISIONS: Final[float] = 0.062 # <-- VERIFY OR UPDATE THIS
+    THRESHOLD_APPROXIMATE_COLLISIONS: Final[float] = 0.055 # <-- VERIFY OR UPDATE THIS
     ```
 
 2.  **Run the script from the command line**: This script takes the paths to your prepared dataset and the corresponding distance matrix as arguments.
