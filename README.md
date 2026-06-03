@@ -150,6 +150,28 @@ The script will execute the entire splitting and filtering pipeline and print a 
 
 ---
 
+## Citation
+
+If you use this code, the data, or the findings of our research, please cite our paper:
+
+**APA Style:**
+Ferri, P., & García-Gómez, J. M. (2026). Overrepresentation Bias Leads to Performance Overestimation in Blood–Brain Barrier Permeability Prediction Models: Characterization and Mitigation. *Journal of Chemical Information and Modeling*. Articles ASAP. https://doi.org/10.1021/acs.jcim.5c02891
+
+**BibTeX:**
+```bibtex
+@article{ferri2026overrepresentation,
+  author    = {Ferri, Pablo and García-Gómez, Juan M.},
+  title     = {Overrepresentation Bias Leads to Performance Overestimation in Blood--Brain Barrier Permeability Prediction Models: Characterization and Mitigation},
+  journal   = {Journal of Chemical Information and Modeling},
+  year      = {2026},
+  doi       = {10.1021/acs.jcim.5c02891},
+  url       = {https://doi.org/10.1021/acs.jcim.5c02891},
+  note      = {Articles ASAP}
+}
+```
+
+---
+
 ## License
 
 This project is licensed under the **Apache 2.0 License**. See the `LICENSE` file for details.
